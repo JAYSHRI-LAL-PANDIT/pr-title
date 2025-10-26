@@ -1,0 +1,28 @@
+name: 'PR Title Check'
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches:
+      - main
+
+jobs:
+  check-pr-title:
+    name: check-pr-title
+    runs-on: ubuntu-latest
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      - name: Check PR Title for standard format
+        if: ${{ github.event_name == 'pull_request' }}
+        id: check-pr-title-for-standard-format
+        run: |
+          set -x
+          # Updated regex to include optional [skipe2e] and ensure a space after the colon
+          if ! [[ $PR_TITLE =~ ^(\[skipe2e\])?\[(feat|fix|improve|docs|refactor|test|chore)\]\: ]]; then
+            echo "PR title does not conform to the required format: $PR_TITLE"
+            echo "PR title should start with one of the following types enclosed in square brackets followed by a colon and a space: [feat], [fix], [improve], [docs], [refactor], [test], [chore]"
+            # Updated the error message to reflect the requirement of a space after the colon
+            echo "Optionally, it can start with [skipe2e] for skipping end-to-end tests."
+            exit 1;
+          fi
